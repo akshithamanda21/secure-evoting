@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page('Aadhaar Registry', ~{::main})}">
+<body>
+<main class="container">
+    <div class="page-head">
+        <div>
+            <h1>Aadhaar registry</h1>
+            <p>Voter details are verified against these records at registration and at every login.</p>
+        </div>
+    </div>
+    <div th:replace="~{fragments :: alerts}"></div>
+
+    <div class="split">
+        <div class="card">
+            <div class="card-head"><h2>Registry records</h2><span class="muted small" th:text="${rows.size()} + ' records'">0 records</span></div>
+            <div class="empty" th:if="${rows.isEmpty()}">The Aadhaar registry is empty.</div>
+            <div class="table-wrap" th:unless="${rows.isEmpty()}">
+                <table>
+                    <thead>
+                    <tr><th>Name</th><th>Aadhaar number</th><th>Date of birth</th><th>Mobile</th><th>Voter</th><th></th></tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="r : ${rows}">
+                        <td>
+                            <strong th:text="${r.record.fullName}">Name</strong>
+                            <div class="muted small" th:if="${r.record.address}" th:text="${r.record.address}"></div>
+                        </td>
+                        <td><code class="hash" th:text="${r.record.aadhaarNumber}">000000000000</code></td>
+                        <td class="small" style="white-space:nowrap" th:text="${#temporals.format(r.record.dateOfBirth, 'dd MMM yyyy')}"></td>
+                        <td class="small" th:text="${r.record.phone}"></td>
+                        <td>
+                            <span class="badge badge-approved" th:if="${r.registered}">Registered</span>
+                            <span class="muted small" th:unless="${r.registered}">Not registered</span>
+                        </td>
+                        <td>
+                            <form th:unless="${r.registered}" th:action="@{/admin/aadhaar/{id}/delete(id=${r.record.id})}" method="post"
+                                  onsubmit="return confirm('Remove this Aadhaar record?');">
+                                <button class="btn btn-outline-danger btn-sm" type="submit">Remove</button>
+                            </form>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-head"><h2>Add Aadhaar record</h2></div>
+            <div class="card-body">
+                <form th:action="@{/admin/aadhaar}" method="post">
+                    <div class="field">
+                        <label for="aadhaarNumber">Aadhaar number</label>
+                        <input type="text" id="aadhaarNumber" name="aadhaarNumber" pattern="\d{12}" maxlength="12" inputmode="numeric" autocomplete="off" required>
+                        <div class="hint">12 digits, no spaces</div>
+                    </div>
+                    <div class="field">
+                        <label for="fullName">Full name (as on Aadhaar)</label>
+                        <input type="text" id="fullName" name="fullName" maxlength="100" autocomplete="off" required>
+                    </div>
+                    <div class="field">
+                        <label for="dateOfBirth">Date of birth</label>
+                        <input type="date" id="dateOfBirth" name="dateOfBirth" required>
+                    </div>
+                    <div class="field">
+                        <label for="phone">Linked mobile number</label>
+                        <input type="tel" id="phone" name="phone" pattern="\d{10}" maxlength="10" inputmode="numeric" autocomplete="off" required>
+                    </div>
+                    <div class="field">
+                        <label for="address">Address (optional)</label>
+                        <input type="text" id="address" name="address" maxlength="255" autocomplete="off">
+                    </div>
+                    <button class="btn btn-primary btn-block" type="submit">Add record</button>
+                </form>
+                <p class="muted small" style="margin:14px 0 0">
+                    This registry stands in for the UIDAI Aadhaar database, which is only open to licensed agencies.
+                </p>
+            </div>
+        </div>
+    </div>
+</main>
+</body>
+</html>

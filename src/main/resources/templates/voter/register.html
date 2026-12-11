@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{auth-layout :: page('Voter Registration', ~{::main})}">
+<body>
+<main class="auth-main">
+    <div class="auth-box auth-box-wide">
+        <h1>Create your voter account</h1>
+        <p class="auth-sub">Three short steps. Your details are verified with Aadhaar, then the election authority approves your registration.</p>
+
+        <ol class="wizard-steps" aria-label="Registration steps">
+            <li data-step-ind><span>1</span>Aadhaar details</li>
+            <li data-step-ind><span>2</span>Password</li>
+            <li data-step-ind><span>3</span>Biometrics</li>
+        </ol>
+
+        <div class="alert alert-error" role="alert" th:if="${errors}">
+            <ul><li th:each="e : ${errors}" th:text="${e}"></li></ul>
+        </div>
+
+        <form id="registerForm" th:action="@{/voter/register}" th:attr="data-aadhaar-url=@{/voter/aadhaar/verify}" method="post" enctype="multipart/form-data">
+
+            <section data-step>
+                <div class="form-row">
+                    <div class="field">
+                        <label for="fullName">Full name</label>
+                        <input type="text" id="fullName" name="fullName" maxlength="100" th:value="${fullName}" autocomplete="name" required>
+                        <div class="hint">Exactly as on your Aadhaar card</div>
+                    </div>
+                    <div class="field">
+                        <label for="dateOfBirth">Date of birth</label>
+                        <input type="date" id="dateOfBirth" name="dateOfBirth" th:value="${dateOfBirth}" autocomplete="bday" required>
+                        <div class="hint">You must be 18 or older.</div>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="field">
+                        <label for="email">Email</label>
+                        <input type="email" id="email" name="email" maxlength="120" th:value="${email}" placeholder="you@example.com" autocomplete="email" required>
+                    </div>
+                    <div class="field">
+                        <label for="phone">Mobile number</label>
+                        <input type="tel" id="phone" name="phone" pattern="\d{10}" maxlength="10" inputmode="numeric" th:value="${phone}" autocomplete="tel-national" required>
+                        <div class="hint">10 digits, the mobile linked to your Aadhaar</div>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="field">
+                        <label for="nationalId">Aadhaar number</label>
+                        <input type="text" id="nationalId" name="nationalId" pattern="\d{12}" maxlength="12" inputmode="numeric" th:value="${nationalId}" autocomplete="off" required>
+                        <div class="hint">12 digits, no spaces</div>
+                    </div>
+                    <div class="field">
+                        <label for="address">Address (optional)</label>
+                        <input type="text" id="address" name="address" maxlength="255" th:value="${address}" autocomplete="street-address">
+                    </div>
+                </div>
+                <p class="face-status" id="aadhaarStatus" role="status">Your name, date of birth and mobile number are verified against your Aadhaar record.</p>
+                <div class="wizard-actions">
+                    <span></span>
+                    <button type="button" class="btn btn-primary btn-lg" data-next>Verify Aadhaar and continue</button>
+                </div>
+            </section>
+
+            <section data-step hidden>
+                <div class="field">
+                    <label for="password">Password</label>
+                    <div class="input-group">
+                        <input type="password" id="password" name="password" minlength="6" maxlength="72" autocomplete="new-password" required>
+                        <button type="button" class="input-addon" data-toggle-password="password" aria-label="Show password">Show</button>
+                    </div>
+                    <div class="hint">At least 6 characters</div>
+                </div>
+                <div class="field">
+                    <label for="confirmPassword">Confirm password</label>
+                    <input type="password" id="confirmPassword" name="confirmPassword" minlength="6" maxlength="72" autocomplete="new-password" required>
+                </div>
+                <div class="wizard-actions">
+                    <button type="button" class="btn btn-secondary btn-lg" data-back>Back</button>
+                    <button type="button" class="btn btn-primary btn-lg" data-next>Continue</button>
+                </div>
+            </section>
+
+            <section data-step hidden>
+                <div class="section-title">Face registration (required)</div>
+                <div th:replace="~{fragments :: faceCapture(true)}"></div>
+
+                <div class="section-title" style="margin-top:22px">Fingerprint registration (optional)</div>
+                <div class="field">
+                    <label for="fingerprint">Fingerprint scan image</label>
+                    <input type="file" id="fingerprint" name="fingerprint" accept="image/*">
+                    <div class="hint">Adds a second authentication factor. Keep this exact image file, you will present it again when verifying.</div>
+                </div>
+                <div class="wizard-actions">
+                    <button type="button" class="btn btn-secondary btn-lg" data-back>Back</button>
+                    <button class="btn btn-primary btn-lg" type="submit" data-face-submit disabled>Complete registration</button>
+                </div>
+                <p class="muted small right" style="margin:8px 0 0">Capture your face to enable registration.</p>
+            </section>
+        </form>
+
+        <p class="auth-foot">Already registered? <a th:href="@{/voter/login}">Log in</a></p>
+    </div>
+
+    <script th:src="@{/vendor/face-api/face-api.js}"></script>
+    <script th:src="@{/js/face.js}"></script>
+    <script th:src="@{/js/auth.js}"></script>
+</main>
+</body>
+</html>

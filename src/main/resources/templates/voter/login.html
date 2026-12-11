@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{auth-layout :: page('Voter Login', ~{::main})}">
+<body>
+<main class="auth-main">
+    <div class="auth-box">
+        <div class="role-tabs" role="tablist" aria-label="Login type">
+            <a class="active" role="tab" aria-selected="true" th:href="@{/voter/login}">Voter</a>
+            <a role="tab" aria-selected="false" th:href="@{/admin/login}">Admin</a>
+        </div>
+
+        <h1>Welcome back</h1>
+        <p class="auth-sub">Log in with your Aadhaar number. It is verified against the Aadhaar registry before you get access.</p>
+
+        <div class="alert alert-error" role="alert" th:if="${param.error}">Aadhaar verification failed, or the password is incorrect.</div>
+        <div class="alert alert-error" role="alert" th:if="${param.locked}">
+            Too many failed biometric attempts. You have been logged out for security.
+        </div>
+
+        <div class="alert alert-success" role="status" th:if="${param.reset}">Password changed. Log in with your new password.</div>
+
+        <form th:action="@{/voter/login}" method="post">
+            <div class="field">
+                <label for="aadhaar">Aadhaar number</label>
+                <input type="text" id="aadhaar" name="aadhaar" placeholder="12-digit Aadhaar number" pattern="[\d\s]{12,14}" maxlength="14" inputmode="numeric" autocomplete="username" required autofocus>
+            </div>
+            <div class="field">
+                <label for="password">Password</label>
+                <div class="input-group">
+                    <input type="password" id="password" name="password" autocomplete="current-password" required>
+                    <button type="button" class="input-addon" data-toggle-password="password" aria-label="Show password">Show</button>
+                </div>
+            </div>
+            <p class="small" style="text-align:right;margin:-6px 0 14px"><a th:href="@{/voter/forgot-password}">Forgot password?</a></p>
+            <button class="btn btn-primary btn-block btn-lg" type="submit">Verify Aadhaar and log in</button>
+        </form>
+
+        <p class="auth-foot">New voter? <a th:href="@{/voter/register}">Create your voter account</a></p>
+    </div>
+    <script th:src="@{/js/auth.js}"></script>
+</main>
+</body>
+</html>

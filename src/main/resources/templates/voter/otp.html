@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{auth-layout :: page('Enter OTP', ~{::main})}">
+<body>
+<main class="auth-main">
+    <div class="auth-box">
+        <h1>Enter your OTP</h1>
+        <p class="auth-sub">A 6-digit code is emailed to <strong th:text="${maskedEmail}">ak***@example.com</strong>.
+            It is valid for <span th:text="${validMinutes}">5</span> minutes.</p>
+
+        <div th:replace="~{fragments :: alerts}"></div>
+        <div class="alert alert-error" role="alert" th:if="${param.mailError}">
+            The OTP email could not be sent. Press Resend OTP, or contact the election authority.
+        </div>
+        <div class="alert alert-error" role="alert" th:if="${param.limit}">
+            Too many OTP requests. Use the latest code you received, or try again after 15 minutes.
+        </div>
+        <div class="alert alert-warning" th:unless="${smtpEnabled}">
+            Email (SMTP) is not configured: the OTP is printed in the application log.
+        </div>
+
+        <form th:action="@{/voter/otp}" method="post">
+            <div class="field">
+                <label for="otp">One-time password</label>
+                <input type="text" id="otp" name="otp" pattern="\d{6}" maxlength="6" inputmode="numeric" autocomplete="one-time-code" placeholder="6-digit code" required autofocus>
+            </div>
+            <button class="btn btn-primary btn-block btn-lg" type="submit">Verify OTP</button>
+        </form>
+
+        <form th:action="@{/voter/otp/resend}" method="post" style="margin-top:10px">
+            <button class="btn btn-secondary btn-block" type="submit">Resend OTP</button>
+        </form>
+        <form th:action="@{/voter/logout}" method="post" style="margin-top:10px">
+            <button class="btn btn-secondary btn-block" type="submit">Cancel and log out</button>
+        </form>
+    </div>
+</main>
+</body>
+</html>
